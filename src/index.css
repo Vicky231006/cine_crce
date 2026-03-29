@@ -1,0 +1,1237 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --night-deep: #0A1628;
+  --night-mid: #1B3A6B;
+  --night-light: #2D5BA3;
+  --gold-moon: #E8B84B;
+  --gold-warm: #C4832A;
+  --sienna: #C4622D;
+  --cypress: #2D6A4F;
+  --linen: #F5ECD7;
+  --linen-muted: #B8A882;
+  --film-dark: #060C18;
+
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Mono', 'Courier New', monospace;
+  --font-accent: 'Bebas Neue', Impact, sans-serif;
+
+  --ease-soft: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-dramatic: cubic-bezier(0.7, 0, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html {
+  zoom: 1.15;
+  scroll-snap-type: y mandatory;
+  overflow-y: scroll;
+  height: 100%;
+}
+
+body {
+  background: var(--night-deep);
+  color: var(--linen);
+  font-family: var(--font-body);
+  height: 100%;
+  cursor: none;
+  /* Scale up slightly so 100% zoom feels like 115% zoom on most laptop screens */
+  font-size: 16px;
+}
+
+#root {
+  height: 100%;
+}
+
+/* Film grain overlay */
+.film-grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.04;
+  filter: url(#grain);
+  background: var(--linen);
+  animation: grainFlicker 0.12s steps(1) infinite;
+}
+
+@keyframes grainFlicker {
+
+  0%,
+  100% {
+    opacity: 0.04;
+  }
+
+  50% {
+    opacity: 0.025;
+  }
+}
+
+/* Letterbox bars */
+.letterbox-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 10dvh;
+  background: #000;
+  z-index: 90;
+  pointer-events: none;
+}
+
+.letterbox-bar.top {
+  top: 0;
+}
+
+.letterbox-bar.bottom {
+  bottom: 0;
+}
+
+/* Cinema Marquee Ticker */
+.marquee-ticker {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  background: var(--film-dark);
+  border-bottom: 1px solid rgba(232, 184, 75, 0.3);
+  z-index: 80;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.marquee-content {
+  display: inline-block;
+  white-space: nowrap;
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: rgba(232, 184, 75, 0.7);
+  letter-spacing: 1px;
+  animation: marqueeScroll 40s linear infinite;
+  padding-left: 100%;
+}
+
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Section Indicator — RIGHT */
+.section-dots {
+  position: fixed;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.section-dot {
+  width: 6px;
+  height: 10px;
+  border-radius: 1px;
+  border: 1px solid rgba(232, 184, 75, 0.3);
+  cursor: pointer;
+  transition: all 0.3s var(--ease-soft);
+  background: transparent;
+  padding: 0;
+}
+
+.section-dot.active {
+  background: var(--gold-moon);
+  border-color: var(--gold-moon);
+  box-shadow: 0 0 6px var(--gold-moon);
+}
+
+/* Custom cursor */
+.custom-cursor {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s, height 0.2s;
+}
+
+/* Scroll sections */
+.scroll-section {
+  min-height: 100dvh;
+  scroll-snap-align: start;
+  position: relative;
+  overflow: hidden;
+  padding-top: 28px;
+}
+
+/* Van Gogh background */
+.starry-night-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background-image: url("https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg/1280px-Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg");
+  background-size: 130%;
+  background-position: 35% center;
+  opacity: 0.18;
+  mix-blend-mode: luminosity;
+  pointer-events: none;
+}
+
+/* Three.js canvas */
+.three-canvas {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2 !important;
+  pointer-events: none !important;
+}
+
+/* ================================================
+   SECTION 0 — HERO
+   ================================================ */
+.hero-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 10;
+}
+
+.hero-three-container {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: auto;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 960px;
+  padding: 0 40px;
+  gap: 24px;
+}
+
+.hero-camera-space {
+  flex: 1;
+  min-height: 320px;
+  pointer-events: none;
+}
+
+.hero-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hero-cine {
+  font-family: var(--font-accent);
+  font-size: clamp(72px, 10vw, 120px);
+  color: var(--gold-moon);
+  line-height: 0.9;
+  opacity: 0;
+  transform: translateY(30px);
+  animation: fadeSlideUp 0.8s var(--ease-soft) 0.2s forwards;
+  text-shadow: 0 0 40px rgba(232, 184, 75, 0.3);
+}
+
+.hero-crce {
+  font-family: var(--font-accent);
+  font-size: clamp(72px, 10vw, 120px);
+  color: var(--linen);
+  line-height: 0.9;
+  opacity: 0;
+  transform: translateY(30px);
+  animation: fadeSlideUp 0.8s var(--ease-soft) 0.35s forwards;
+}
+
+.hero-year {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(28px, 4vw, 48px);
+  color: var(--linen-muted);
+  opacity: 0;
+  transform: translateY(30px);
+  animation: fadeSlideUp 0.8s var(--ease-soft) 0.5s forwards;
+}
+
+.hero-tagline {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--linen);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-top: 8px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeSlideUp 0.8s var(--ease-soft) 0.65s forwards;
+}
+
+.hero-cta {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 14px 32px;
+  border: 1px solid var(--gold-moon);
+  background: transparent;
+  color: var(--gold-moon);
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.3s var(--ease-soft), color 0.3s var(--ease-soft);
+  opacity: 0;
+  animation: fadeSlideUp 0.8s var(--ease-soft) 0.8s forwards;
+}
+
+.hero-cta:hover {
+  background: var(--gold-moon);
+  color: var(--night-deep);
+}
+
+.scroll-prompt {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 15;
+}
+
+.scroll-text {
+  font-family: var(--font-body);
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: var(--linen-muted);
+  text-transform: uppercase;
+}
+
+.scroll-chevrons {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chevron {
+  width: 12px;
+  height: 6px;
+  border-right: 1px solid var(--linen-muted);
+  border-bottom: 1px solid var(--linen-muted);
+  transform: rotate(45deg);
+  animation: chevronFade 1.5s ease-in-out infinite;
+}
+
+.chevron:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.chevron:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes chevronFade {
+
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* ================================================
+   SECTION 1 — ABOUT
+   ================================================ */
+.about-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 10;
+}
+
+.about-content {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 60px;
+  max-width: 1200px;
+  width: 100%;
+  padding: 60px 60px 40px;
+  align-items: center;
+}
+
+.about-painting-card {
+  height: 65vh;
+  border: 2px solid rgba(232, 184, 75, 0.4);
+  overflow: hidden;
+  position: relative;
+}
+
+.about-painting-inner {
+  width: 100%;
+  height: 100%;
+  background-image: url("https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg/1280px-Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg");
+  background-size: cover;
+  background-position: center top;
+  animation: paintingPan 12s ease-in-out infinite alternate;
+}
+
+@keyframes paintingPan {
+  from {
+    background-position: center top;
+  }
+
+  to {
+    background-position: center bottom;
+  }
+}
+
+.painting-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 10px 16px;
+  background: rgba(6, 12, 24, 0.8);
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--gold-moon);
+  letter-spacing: 2px;
+}
+
+.about-text {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-label {
+  font-family: var(--font-accent);
+  font-size: 13px;
+  letter-spacing: 4px;
+  color: var(--cypress);
+  text-transform: uppercase;
+}
+
+.about-heading {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 44px);
+  color: var(--linen);
+  line-height: 1.2;
+}
+
+.about-body {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--linen);
+  line-height: 1.9;
+}
+
+.stat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.stat-pill {
+  background: var(--night-mid);
+  border: 1px solid var(--night-light);
+  padding: 12px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-number {
+  font-family: var(--font-accent);
+  font-size: 28px;
+  color: var(--gold-moon);
+  line-height: 1;
+}
+
+.stat-label {
+  font-family: var(--font-body);
+  font-size: 10px;
+  color: var(--linen-muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ================================================
+   SECTION 2 — EVENT FORMAT
+   ================================================ */
+.format-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 10;
+  padding: 60px 40px;
+  gap: 32px;
+}
+
+.format-label {
+  font-family: var(--font-accent);
+  font-size: 13px;
+  letter-spacing: 6px;
+  color: var(--cypress);
+  text-transform: uppercase;
+  align-self: flex-start;
+}
+
+.film-strip {
+  width: 100%;
+  max-width: 1100px;
+  background: var(--film-dark);
+  height: 220px;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.film-strip::before,
+.film-strip::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24px;
+  background-image: repeating-linear-gradient(90deg,
+      transparent 0px,
+      transparent 28px,
+      var(--night-mid) 28px,
+      var(--night-mid) 40px);
+  z-index: 5;
+}
+
+.film-strip::before {
+  top: 0;
+}
+
+.film-strip::after {
+  bottom: 0;
+}
+
+.film-strip-inner {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 28px 12px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.film-frame {
+  flex: 1;
+  border: 1px solid var(--night-light);
+  height: 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px;
+  gap: 6px;
+  position: relative;
+  background: rgba(27, 58, 107, 0.3);
+}
+
+.frame-date {
+  font-family: var(--font-accent);
+  font-size: 16px;
+  color: var(--gold-moon);
+  letter-spacing: 2px;
+}
+
+.frame-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--linen);
+}
+
+.frame-subtitle {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--linen);
+}
+
+.film-reel-line {
+  width: 100%;
+  max-width: 1100px;
+  height: 2px;
+  background-image: repeating-linear-gradient(90deg,
+      var(--night-mid) 0px,
+      var(--night-mid) 8px,
+      transparent 8px,
+      transparent 16px);
+}
+
+/* ================================================
+   SECTION 3 — REGISTRATION
+   ================================================ */
+.reg-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 10;
+  padding: 60px 60px 40px;
+  gap: 40px;
+}
+
+.reg-header {
+  align-self: flex-start;
+}
+
+.reg-title {
+  font-family: var(--font-accent);
+  font-size: clamp(40px, 6vw, 56px);
+  color: var(--linen);
+  line-height: 1;
+}
+
+.reg-underline {
+  width: 60px;
+  height: 2px;
+  background: var(--gold-moon);
+  margin-top: 8px;
+}
+
+.polaroid-stack {
+  position: relative;
+  width: 340px;
+  height: 400px;
+}
+
+.polaroid-card {
+  position: absolute;
+  width: 300px;
+  background: var(--linen);
+  padding: 20px 20px 48px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  transform-origin: center bottom;
+  transition: transform 0.4s var(--ease-spring), top 0.4s var(--ease-spring), left 0.4s var(--ease-spring);
+}
+
+.polaroid-stack-wrap {
+  display: flex;
+  gap: 60px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.polaroid-main {
+  font-family: var(--font-display);
+  font-size: 32px;
+  color: var(--night-deep);
+  text-align: center;
+  padding: 20px 0;
+}
+
+.polaroid-fee-label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--night-mid);
+  text-align: center;
+}
+
+.rules-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 340px;
+}
+
+.rule-item {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--night-deep);
+  padding: 8px 12px;
+  border-left: 3px solid var(--night-mid);
+  background: rgba(27, 58, 107, 0.08);
+}
+
+.reg-cta-btn {
+  display: inline-block;
+  padding: 18px 48px;
+  background: var(--gold-moon);
+  color: var(--night-deep);
+  font-family: var(--font-accent);
+  font-size: 24px;
+  letter-spacing: 2px;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: background 0.3s, transform 0.2s;
+  border-radius: 0;
+}
+
+.reg-cta-btn:hover {
+  background: var(--gold-warm);
+  transform: translateY(-2px);
+}
+
+/* ================================================
+   SECTION 4 — SUBMISSION RULES
+   ================================================ */
+.sub-section {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  position: relative;
+  z-index: 10;
+  padding: 80px 60px 60px;
+  gap: 60px;
+}
+
+.clapper-container {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-top: 20px;
+}
+
+.clapper-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--linen-muted);
+  letter-spacing: 2px;
+}
+
+.rules-container {
+  flex: 1;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding-right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.rules-container::-webkit-scrollbar {
+  width: 4px;
+}
+
+.rules-container::-webkit-scrollbar-track {
+  background: var(--night-deep);
+}
+
+.rules-container::-webkit-scrollbar-thumb {
+  background: var(--night-mid);
+}
+
+.rules-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rules-group-label {
+  font-family: var(--font-accent);
+  font-size: 12px;
+  letter-spacing: 3px;
+  padding: 4px 10px;
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+.rules-group-label.required {
+  background: var(--cypress);
+  color: var(--linen);
+}
+
+.rules-group-label.penalties {
+  background: var(--sienna);
+  color: var(--linen);
+}
+
+.rules-group-label.prohibited {
+  background: #8B1E1E;
+  color: var(--linen);
+}
+
+.rules-group-label.permitted {
+  background: var(--cypress);
+  color: var(--linen);
+}
+
+.rule-entry {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--linen);
+  padding: 6px 0 6px 16px;
+  border-left: 2px solid var(--night-mid);
+  line-height: 1.6;
+}
+
+/* ================================================
+   SECTION 5 — JUDGING
+   ================================================ */
+.judging-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 10;
+  padding: 60px 40px 40px;
+  gap: 32px;
+}
+
+.judging-title {
+  font-family: var(--font-accent);
+  font-size: clamp(48px, 8vw, 80px);
+  color: var(--linen);
+  align-self: flex-start;
+}
+
+.criteria-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 24px;
+  width: 100%;
+  max-width: 1100px;
+}
+
+.criterion-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.criterion-circle {
+  position: relative;
+  width: 100px;
+  height: 100px;
+}
+
+.criterion-circle svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.criterion-number {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-accent);
+  font-size: 26px;
+  color: var(--gold-moon);
+}
+
+.criterion-name {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--linen);
+  text-align: center;
+  line-height: 1.3;
+}
+
+.criterion-pts {
+  font-family: var(--font-body);
+  font-size: 10px;
+  color: var(--linen-muted);
+}
+
+.total-banner {
+  font-family: var(--font-accent);
+  font-size: clamp(40px, 7vw, 64px);
+  color: var(--gold-moon);
+  letter-spacing: 4px;
+  text-align: center;
+  border-top: 1px solid rgba(232, 184, 75, 0.3);
+  padding-top: 20px;
+  width: 100%;
+  max-width: 1100px;
+}
+
+/* ================================================
+   SECTION 6 — PRIZES
+   ================================================ */
+.prizes-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 10;
+  padding: 60px 60px 40px;
+  gap: 32px;
+  text-align: center;
+}
+
+.prizes-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: url("https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg/1280px-Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg");
+  background-size: cover;
+  background-position: center;
+  opacity: 0.18;
+  z-index: -1;
+}
+
+.prize-pool {
+  font-family: var(--font-accent);
+  font-size: clamp(64px, 12vw, 120px);
+  color: var(--gold-moon);
+  line-height: 0.9;
+  text-shadow: 0 0 40px rgba(232, 184, 75, 0.4);
+}
+
+.prize-pool-label {
+  font-family: var(--font-body);
+  font-size: 15px;
+  letter-spacing: 6px;
+  color: var(--linen-muted);
+  text-transform: uppercase;
+}
+
+.prize-divider {
+  width: 200px;
+  height: 1px;
+  background: var(--gold-moon);
+  opacity: 0.6;
+}
+
+.award-cards {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.award-card {
+  background: rgba(27, 58, 107, 0.8);
+  border-top: 3px solid var(--gold-moon);
+  padding: 24px 28px;
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.3s var(--ease-soft);
+}
+
+.award-card:hover {
+  transform: translateY(-4px);
+}
+
+.award-icon {
+  font-size: 32px;
+}
+
+.award-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--linen);
+  text-align: center;
+}
+
+.award-sub {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--gold-moon);
+  letter-spacing: 1px;
+}
+
+/* Confetti */
+.confetti-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 11;
+}
+
+.confetti-piece {
+  position: absolute;
+  bottom: -20px;
+  width: 5px;
+  height: 8px;
+  animation: confettiFloat 4s ease-out infinite;
+}
+
+@keyframes confettiFloat {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-110vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+/* ================================================
+   SECTION 7 — CONTACT
+   ================================================ */
+.contact-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  z-index: 10;
+  padding: 80px 60px 0;
+  gap: 40px;
+}
+
+.contact-title {
+  font-family: var(--font-accent);
+  font-size: clamp(40px, 6vw, 56px);
+  color: var(--linen);
+}
+
+.contact-address {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--linen);
+  line-height: 2;
+}
+
+.contact-cards {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.contact-card {
+  background: var(--night-deep);
+  border: 1px solid var(--night-mid);
+  border-top: 4px solid var(--gold-moon);
+  padding: 20px;
+  flex: 1;
+  min-width: 180px;
+  transition: border-color 0.3s, transform 0.3s;
+}
+
+.contact-card:hover {
+  border-color: var(--gold-moon);
+  transform: translateY(-4px);
+}
+
+.contact-role {
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--gold-moon);
+  text-transform: uppercase;
+}
+
+.contact-name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--linen);
+  margin-top: 6px;
+}
+
+.contact-phone {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--linen-muted);
+  margin-top: 4px;
+}
+
+.footer-strip {
+  background: var(--film-dark);
+  border-top: 1px solid rgba(232, 184, 75, 0.2);
+  padding: 16px 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -60px;
+}
+
+.footer-copy {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--linen-muted);
+}
+
+.footer-links {
+  display: flex;
+  gap: 20px;
+}
+
+.footer-link {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--gold-moon);
+  text-decoration: none;
+  letter-spacing: 1px;
+  transition: color 0.2s;
+}
+
+.footer-link:hover {
+  color: var(--linen);
+}
+
+/* ================================================
+   ANIMATIONS
+   ================================================ */
+@keyframes fadeSlideUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stripSlideIn {
+  from {
+    transform: translateX(-100vw);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes apertureDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes inkSplash {
+  from {
+    clip-path: circle(0% at 50% 50%);
+    opacity: 0;
+  }
+
+  to {
+    clip-path: circle(150% at 50% 50%);
+    opacity: 1;
+  }
+}
+
+.animate-strip-in {
+  animation: stripSlideIn 0.8s var(--ease-soft) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeSlideUp 0.6s var(--ease-soft) forwards;
+}
+
+.animate-ink-splash {
+  animation: inkSplash 0.8s var(--ease-dramatic) forwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-content {
+    animation-duration: 40s;
+  }
+
+  .chevron {
+    animation-duration: 1.5s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .hero-content {
+    flex-direction: column;
+    padding: 0 24px;
+  }
+
+  .about-content {
+    grid-template-columns: 1fr;
+    padding: 60px 24px 40px;
+  }
+
+  .criteria-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .sub-section {
+    flex-direction: column;
+    padding: 60px 24px;
+  }
+
+  .contact-section {
+    padding: 60px 24px 0;
+  }
+
+  .footer-strip {
+    padding: 16px 24px;
+    margin: 0 -24px;
+  }
+
+  .format-section {
+    padding: 60px 16px;
+  }
+
+  .reg-section {
+    padding: 60px 24px 40px;
+  }
+
+  .prizes-section {
+    padding: 60px 24px 40px;
+  }
+
+  .judging-section {
+    padding: 60px 16px 40px;
+  }
+}
+
+@media (max-width: 600px) {
+  .criteria-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .film-strip-inner {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .film-strip {
+    height: auto;
+    min-height: 220px;
+  }
+}
